@@ -5,7 +5,9 @@
 //
 
 #import <Foundation/Foundation.h>
-#import "ZhugeHeaders.h"
+#import <WebKit/WebKit.h>
+#import <ZhugeioAnalytics/ZhugeConfig.h>
+#import <ZhugeioAnalytics/ZhugeConstants.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -60,13 +62,12 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (void)enableExpTrack;
 
+- (void)startWithConfig:(nonnull ZhugeConfig*)config;
 /**
  开启诸葛统计。
- @param appKey 应用Key，网站上注册应用时自动获得
+ @param config sdk启动配置
  @param launchOptions 启动项
  */
-- (void)startWithConfig:(nonnull ZhugeConfig*)config;
-
 - (void)startWithConfig:(nonnull ZhugeConfig*)config launchOptions:(nullable NSDictionary*)launchOptions;
 
 - (void)startWithConfig:(nonnull ZhugeConfig *)config andDid:(nonnull NSString*)did launchOptions:(nullable NSDictionary *)launchOptions;

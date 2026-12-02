@@ -83,3 +83,32 @@
 }
 
 @end
+
+
+@implementation UIViewController (ZAAttibutes)
+
+- (void)setZhugeioAttributesInfo:(NSString *)zhugeioAttributesInfo {
+    objc_setAssociatedObject(self, @"zhugeioAttributesInfo", zhugeioAttributesInfo, OBJC_ASSOCIATION_COPY_NONATOMIC);
+}
+
+- (NSString *)zhugeioAttributesInfo {
+    return objc_getAssociatedObject(self, @"zhugeioAttributesInfo");
+}
+
+- (void)setZhugeioAttributesPageName:(NSString *)zhugeioAttributesPageName {
+    objc_setAssociatedObject(self, @"zhugeioAttributesPageName", zhugeioAttributesPageName, OBJC_ASSOCIATION_COPY_NONATOMIC);
+}
+
+- (NSString *)zhugeioAttributesPageName {
+    return objc_getAssociatedObject(self, @"zhugeioAttributesPageName");
+}
+
+- (void)setZhugeioAttributesVariable:(NSDictionary *)zhugeioAttributesVariable {
+    objc_setAssociatedObject(self, @"zhugeioAttributesVariable", zhugeioAttributesVariable, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+- (NSDictionary *)zhugeioAttributesVariable {
+    return objc_getAssociatedObject(self, @"zhugeioAttributesVariable");
+}
+
+@end

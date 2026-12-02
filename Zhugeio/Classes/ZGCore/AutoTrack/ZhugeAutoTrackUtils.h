@@ -28,6 +28,11 @@ NS_ASSUME_NONNULL_BEGIN
  如果不是这两种，则返回NSNotFound
  */
 +(NSInteger)globalIndexForIfCellView:(UIView *)view;
+
+/**
+ * 判断 view/window 是否属于系统私有 Window（键盘、输入法候选词等），此类事件不应采集
+ */
++ (BOOL)isSystemPrivateWindow:(UIWindow *)window;
 @end
 
 

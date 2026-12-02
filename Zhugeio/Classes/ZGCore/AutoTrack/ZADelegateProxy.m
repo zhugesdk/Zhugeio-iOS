@@ -118,14 +118,12 @@ typedef void (*ZhugeDidSelectImplementation)(id, SEL, UIScrollView *, NSIndexPat
     if (target == scrollView.delegate) {
         NSArray *autoTrackArray = [Zhuge autoTrackInstance];
         //无全埋点,不作处理
-        if (autoTrackArray.count >0) {
+        if (autoTrackArray.count >0 && ![ZhugeAutoTrackUtils isSystemPrivateWindow:scrollView.window]) {
             NSMutableDictionary *properties = [ZhugeAutoTrackUtils propertiesWithAutoTrackObject:(UIScrollView<ZAAutoTrackViewProperty> *)scrollView didSelectedAtIndexPath:indexPath];
-            if (!properties) {
-                func(&targetSuper, selector, scrollView, indexPath);
-                return;
-            }
-            for (Zhuge *zhuge in autoTrackArray) {
-                [zhuge autoTrack:properties];
+            if (properties) {
+                for (Zhuge *zhuge in autoTrackArray) {
+                    [zhuge autoTrack:properties];
+                }
             }
         }
     }
@@ -134,6 +132,11 @@ typedef void (*ZhugeDidSelectImplementation)(id, SEL, UIScrollView *, NSIndexPat
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
+    if ([ZhugeAutoTrackUtils isSystemPrivateWindow:tableView.window]) {
+        SEL methodSelector = @selector(tableView:didSelectRowAtIndexPath:);
+        [ZADelegateProxy invokeWithTarget:self selector:methodSelector scrollView:tableView indexPath:indexPath];
+        return;
+    }
     UITableViewCell *cell = [tableView cellForRowAtIndexPath:indexPath];
     
     NSInteger index = [tableView zg_globalIndexForIndexPath:indexPath];
@@ -146,6 +149,11 @@ typedef void (*ZhugeDidSelectImplementation)(id, SEL, UIScrollView *, NSIndexPat
 }
 
 - (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath {
+    if ([ZhugeAutoTrackUtils isSystemPrivateWindow:collectionView.window]) {
+        SEL methodSelector = @selector(collectionView:didSelectItemAtIndexPath:);
+        [ZADelegateProxy invokeWithTarget:self selector:methodSelector scrollView:collectionView indexPath:indexPath];
+        return;
+    }
     UICollectionViewCell *cell = [collectionView cellForItemAtIndexPath:indexPath];
     NSInteger index = [collectionView zg_globalIndexForIndexPath:indexPath];
     if (index != NSNotFound) {

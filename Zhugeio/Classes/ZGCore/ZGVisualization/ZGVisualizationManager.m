@@ -17,6 +17,8 @@
 #import "Zhuge.h"
 #import "ZGLog.h"
 #import "ZhugeAutoTrackUtils.h"
+#import "ZGUtils.h"
+#import "ZhugeBase64.h"
 
 @interface ZGVisualizationManager()
 
@@ -249,7 +251,6 @@ static ZGVisualizationManager *_manger = nil;
         NSArray *infoArrays = [appkeyArray filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"eventType == %@",@"pv"]];
         [infoArrays enumerateObjectsUsingBlock:^(NSDictionary*  _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {
             NSString * pagePath = obj[@"pagePath"];
-            NSString *type = obj[@"eventType"];
             if ([vcStr isEqualToString:pagePath]) {
                 [self zgPVUploadVisualizationData:obj appKey:key];
             }
@@ -548,17 +549,12 @@ static ZGVisualizationManager *_manger = nil;
             return NO;
         }
         
-        UIViewController * localVC = [subView parentController];
-        NSString * localVCStr = localVC ? NSStringFromClass(localVC.class) : @"keyWindow";
-        
         [self setCurrentViewSubViewsIndex:subView];
         
         NSMutableDictionary * muItemDict = [[NSMutableDictionary alloc]init];
         
         NSString * viewName = [self getCurrentViewNameWithView:subView];
         [muItemDict setObject:viewName forKey:@"viewName"];
-        
-        NSString * responseIDStr = subView.zg_responseID ? subView.zg_responseID : NSStringFromClass(subView.class);
         
         NSString * sign = [subView zgStableViewPath];
         [muItemDict setObject:sign forKey:@"sign"];

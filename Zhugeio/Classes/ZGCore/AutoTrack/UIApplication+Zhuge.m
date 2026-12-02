@@ -24,6 +24,11 @@ static char kZGEventTrackedKey;
      */
 
     @try {
+        // 过滤系统 Window 中的事件（键盘、输入法候选词等）
+        if ([from isKindOfClass:[UIView class]] &&
+            [ZhugeAutoTrackUtils isSystemPrivateWindow:((UIView *)from).window]) {
+            return [self zhuge_sendAction:action to:to from:from forEvent:event];
+        }
         if ([self needCheckActionWithEvent:event]) {
             [self zhuge_track:action to:to from:from forEvent:event];
             //可视化埋点.

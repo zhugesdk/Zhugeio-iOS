@@ -51,6 +51,7 @@ static id ZGSanitizeJSONValue(id value) {
 // 缓冲队列相关
 @property (nonatomic, strong) NSMutableArray<NSDictionary *> *pendingEvents;
 @property (nonatomic, assign) BOOL isFlushScheduled;
+@property (nonatomic, assign) NSUInteger cachedEventCount;
 
 @end
 
@@ -97,15 +98,17 @@ static id ZGSanitizeJSONValue(id value) {
 // 内部方法，必须在 dbQueue 中调用
 - (void)openDatabaseInternal {
     // 1. 打开数据库
-    if (sqlite3_open([self.dbPath UTF8String], &self->_db) != SQLITE_OK) {
+    int openFlags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX;
+    if (sqlite3_open_v2([self.dbPath UTF8String], &self->_db, openFlags, NULL) != SQLITE_OK) {
         ZGLogError(@"Failed to open database.");
         return;
     }
     //添加超时时间
     sqlite3_busy_timeout(self->_db, 2000); // 2 秒，SDK 常用值
     
-    // 开启 WAL 模式，提高并发性能
-    sqlite3_exec(self->_db, "PRAGMA journal_mode=WAL;", NULL, NULL, NULL);
+    // 使用 rollback journal(DELETE)，禁用 WAL 的 -shm 内存映射，避免 Data Protection=NSFileProtectionComplete 时锁屏/后台访问触发 SIGBUS
+    sqlite3_exec(self->_db, "PRAGMA journal_mode=DELETE;", NULL, NULL, NULL);
+    sqlite3_exec(self->_db, "PRAGMA mmap_size=0;", NULL, NULL, NULL);
     
     // 2. 获取版本
     int currentVersion = 0;
@@ -128,6 +131,8 @@ static id ZGSanitizeJSONValue(id value) {
             
         }
     }
+    
+    self.cachedEventCount = [self countInternal];
 }
 
 - (void)closeDatabase {
@@ -254,6 +259,7 @@ static id ZGSanitizeJSONValue(id value) {
     NSString *sql = [NSString stringWithFormat:@"INSERT INTO %@ (%@, %@) VALUES (?, ?);", kTableName, kColData, kColCreatedAt];
     sqlite3_stmt *stmt;
     BOOL allSuccess = YES;
+    NSUInteger insertedCount = 0;
 
     if (sqlite3_prepare_v2(self.db, [sql UTF8String], -1, &stmt, NULL) == SQLITE_OK) {
         
@@ -291,6 +297,7 @@ static id ZGSanitizeJSONValue(id value) {
                 allSuccess = NO;
                 break;
             }
+            insertedCount++;
             sqlite3_reset(stmt); // 重置语句以便复用
         }
         
@@ -312,6 +319,7 @@ static id ZGSanitizeJSONValue(id value) {
         [self checkDatabaseCorruption];
         [self scheduleFlushIfNeeded];
     } else {
+        self.cachedEventCount += insertedCount;
         [self.pendingEvents removeAllObjects];
     }
 }
@@ -396,6 +404,13 @@ static id ZGSanitizeJSONValue(id value) {
             
             if (sqlite3_step(stmt) == SQLITE_DONE) {
                 int deletedCount = sqlite3_changes(self.db);
+                if (deletedCount > 0) {
+                    if ((NSUInteger)deletedCount >= self.cachedEventCount) {
+                        self.cachedEventCount = 0;
+                    } else {
+                        self.cachedEventCount -= (NSUInteger)deletedCount;
+                    }
+                }
                 ZGLogDebug(@"Deleted events <= id %lld, success. Delete count: %d", lastIdVal, deletedCount);
             } else {
                 ZGLogError(@"Failed to delete events: %s", sqlite3_errmsg(self.db));
@@ -409,7 +424,7 @@ static id ZGSanitizeJSONValue(id value) {
 - (NSUInteger)eventCount {
     __block NSUInteger count = 0;
     dispatch_sync(self.dbQueue, ^{
-        count = [self countInternal];
+        count = self.cachedEventCount;
     });
     ZGLogInfo(@"current event count, %lu",count);
     return count;

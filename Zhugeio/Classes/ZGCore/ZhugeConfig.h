@@ -7,7 +7,7 @@
 #import <Foundation/Foundation.h>
 
 /* SDK版本 */
-#define ZG_SDK_VERSION @"4.3.7"
+#define ZG_SDK_VERSION @"4.4.0"
 
 /* 默认应用版本 */
 #define ZG_APP_VERSION [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"]
@@ -164,7 +164,7 @@
 - (void)setUploadURL:(nonnull NSString*)url andBackupUrl:(nullable NSString *)backupUrl;
 
 - (void)enableEncryptUpload:(BOOL)encrypt CryptoType:(int)cryptoType;
--(NSString*)getUploadUrl;
--(NSString*)getUploadBackupUrl;
+-(NSString* _Nonnull)getUploadUrl;
+-(NSString* _Nullable)getUploadBackupUrl;
 
 @end

@@ -13,6 +13,7 @@
 #import "UIView+ZGView.h"
 #import "ZAViews.h"
 #import "UIWindow+ZGView.h"
+#import "UIViewController+ZGAutoTrack.h"
 
 id isNil(id obj) {
     if (!obj) return [NSNull null];
@@ -162,11 +163,15 @@ id isNil(id obj) {
             // 响应者链通常能直接找到视图所在的 ViewController。
             // 如果找到的是容器类控制器（Nav/Tab），我们循环穿透获取其当前显示的子控制器，
             // 这样能准确地匹配到深层嵌套下的业务逻辑和设置在子控制器上的 zhugeioAttributesVariable。
-            while ([vc isKindOfClass:[UINavigationController class]] || [vc isKindOfClass:[UITabBarController class]]) {
+            while ([vc isKindOfClass:[UINavigationController class]] ||
+                   [vc isKindOfClass:[UITabBarController class]] ||
+                   [vc isKindOfClass:[UISplitViewController class]]) {
                 if ([vc isKindOfClass:[UINavigationController class]]) {
                     vc = [(UINavigationController *)vc topViewController];
                 } else if ([vc isKindOfClass:[UITabBarController class]]) {
                     vc = [(UITabBarController *)vc selectedViewController];
+                } else if ([vc isKindOfClass:[UISplitViewController class]]) {
+                    vc = [(UISplitViewController *)vc viewControllers].lastObject;
                 }
                 if (!vc) break;
             }
@@ -251,6 +256,13 @@ id isNil(id obj) {
     // 既不是 UITableViewCell 也不是 UICollectionViewCell
     return NSNotFound;
 }
++ (BOOL)isSystemPrivateWindow:(UIWindow *)window {
+    NSString *windowClass = NSStringFromClass(window.class);
+    return [windowClass hasPrefix:@"_"] ||
+           [windowClass isEqualToString:@"UITextEffectsWindow"] ||
+           [windowClass isEqualToString:@"UIRemoteKeyboardWindow"];
+}
+
 + (void)zhugeAutoTrackClick:(UIView *)view withController:(UIViewController *)controller andTag:( NSString *)tag{
     
     if([Zhuge autoTrackInstance].count <= 0){
@@ -258,6 +270,11 @@ id isNil(id obj) {
     }
     
     if ([view isKindOfClass:[UIView class]] && view.zhugeioAttributesDonotTrack) {
+        return;
+    }
+    
+    // 过滤系统 Window 中的点击（键盘、输入法候选词等）
+    if ([ZhugeAutoTrackUtils isSystemPrivateWindow:view.window]) {
         return;
     }
     

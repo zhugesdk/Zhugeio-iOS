@@ -11,6 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 符合[语义版本化2.0](https://semver.org/spec/v2.0.0.html).
 
 # zhugeio-ios-sdk
+### [4.4.0]
+
+2026-11-26
+
+##### 更新
+
+- 同步标品分支 4.0-nogm 源码，版本号提升到 4.4.0
+- 最低支持系统提升到 **iOS 13.0**（原 9.0）
+- **GMEncrypt 国密子模块不再依赖 `GMOpenSSL` 外部 pod**：改为自带一份符号前缀为 `ZHUGEIO_` 的 OpenSSL 1.1.1w（`Zhugeio/ThirdParty/OpenSSL/OpenSSL_prefixed.xcframework`），可与宿主 App 已集成的其他 OpenSSL（如 CFCA / PowerEnter 1.1.0g）共存，避免符号冲突
+- 头文件改为模块化引用（`#import <ZhugeioAnalytics/...>`），移除 `ZhugeHeaders.h` 汇总头
+- 移除 `ZhugeSwizzle.h/.m`，统一使用 `ZASwizzle` 做方法交换
+- 全埋点：`UIViewController` 新增 `zhugeioAttributesInfo` / `zhugeioAttributesPageName`，页面级附加属性可被子节点继承，并自动合并进 pv（页面浏览）/ click（点击）/ dr（页面时长）事件
+- 数据库：改用 `sqlite3_open_v2` 并使用 rollback journal（`journal_mode=DELETE`）+ 关闭 mmap，避免 Data Protection 为 `NSFileProtectionComplete` 时锁屏/后台访问触发 SIGBUS；事件总数改为内存缓存，减少查询开销
+- 其他稳定性修复：`UIApplication+Zhuge`、`ZADelegateProxy`、`ZhugeAutoTrackUtils`、`ZGVisualizationManager`、`ZGABTestDesignerConnection`、`ZGUtils`
+
 ### [3.7.6]
 
 2025-4-15

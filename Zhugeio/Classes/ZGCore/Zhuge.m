@@ -822,6 +822,7 @@ void ZhugeUncaughtExceptionHandler(NSException * exception){
 
     common[@"$cr"]  = @"";
     common[@"$ct"] = [NSNumber numberWithUnsignedLongLong:[[NSDate date] timeIntervalSince1970] *1000];
+    common[@"$tz"] = @(8 * 60 * 60 * 1000);//固定值：中国大陆时区(UTC+8)毫秒偏移量
     common[@"$os"] = @"iOS";
 
     //DeepShare 信息
@@ -1349,6 +1350,7 @@ void ZhugeUncaughtExceptionHandler(NSException * exception){
             NSMutableDictionary *e = [NSMutableDictionary dictionary];
             e[@"$mid"] = userInfo[@"mid"];
             e[@"$ct"] = [NSNumber numberWithUnsignedLongLong:[[NSDate date] timeIntervalSince1970] *1000];
+            e[@"$tz"] = @(8 * 60 * 60 * 1000);//固定值：中国大陆时区(UTC+8)毫秒偏移量
             e[@"$channel"] = @"";
             NSMutableDictionary *dic = [NSMutableDictionary dictionary];
             dic[@"dt"] = type;
@@ -1373,6 +1375,8 @@ void ZhugeUncaughtExceptionHandler(NSException * exception){
         NSMutableDictionary *pr = [NSMutableDictionary dictionary];
         pr[@"$push_ch"] = [self nameForChannel:channel];
         pr[@"$push_id"] = userId;
+        //固定值：中国大陆时区(UTC+8)毫秒偏移量
+        pr[@"$tz"]    = @(8 * 60 * 60 * 1000);
         pr[@"$ct"]  =  [NSNumber numberWithLongLong:[[NSDate date] timeIntervalSince1970] *1000];
         NSMutableDictionary *e = [NSMutableDictionary dictionary];
         e[@"dt"] = @"um";
@@ -1420,6 +1424,8 @@ void ZhugeUncaughtExceptionHandler(NSException * exception){
     NSDictionary *dic = @{@"did":[Zhuge getDid]};
     batch[@"usr"]   = dic;
     batch[@"ut"]    = [ZGUtils currentDate];
+    //固定值：中国大陆时区(UTC+8)毫秒偏移量
+    batch[@"tz"]    = @(8 * 60 * 60 * 1000);
     batch[@"data"]  = events;
     return batch;
 }

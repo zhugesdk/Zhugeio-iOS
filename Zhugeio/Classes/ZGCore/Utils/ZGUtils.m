@@ -7,6 +7,7 @@
 //
 
 #import "ZGUtils.h"
+#import <UIKit/UIKit.h>
 #import <Security/Security.h>
 
 @interface ZGUtils ()

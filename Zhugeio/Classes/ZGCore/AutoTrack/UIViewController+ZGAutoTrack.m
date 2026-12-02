@@ -12,10 +12,6 @@
 #import "ZGVisualizationManager.h"
 
 
-
-static NSData *_imageData;
-NSString * const gc_VCKey = nil;
-
 @implementation UIViewController (ZGAutoTrack)
 
 - (NSString *)zhugeScreenName {
@@ -39,6 +35,12 @@ NSString * const gc_VCKey = nil;
 
 // 页面展示
 - (void)za_autotrack_viewDidAppear:(BOOL)animated {
+    
+    // 过滤系统 Window 中的 VC（键盘、输入法候选词等）
+    if ([ZhugeAutoTrackUtils isSystemPrivateWindow:self.view.window]) {
+        [self za_autotrack_viewDidAppear:animated];
+        return;
+    }
     
     // $AutoTrack
     if (![self isBlackListViewController:self]) {
@@ -64,7 +66,7 @@ NSString * const gc_VCKey = nil;
     }
     
     // $ZAExposure
-    if ([Zhuge exposeInstance].count > 0) {
+    if ([Zhuge exposeInstance].count > 0 && ![self isBlackListViewController:self]) {
         if (![self isKindOfClass:[UIViewController class]] ||
             [self isKindOfClass:[UITabBarController class]] ||
             ![self isKindOfClass:[UINavigationController class]] ||
@@ -192,6 +194,11 @@ NSString * const gc_VCKey = nil;
 
 // 系统生成的 ViewController 黑名单
 - (BOOL)isBlackListViewController:(UIViewController *)viewController {
+    // 所有 _ 前缀的类均为 Apple 私有内部 VC，不采集
+    NSString *className = NSStringFromClass(viewController.class);
+    if ([className hasPrefix:@"_"]) {
+        return YES;
+    }
     
     NSArray *blackListViewControllers = @[@"UIApplicationRotationFollowingController",
                                           @"SFBrowserRemoteViewController",
@@ -202,24 +209,7 @@ NSString * const gc_VCKey = nil;
                                           @"UIActivityGroupViewController",
                                           @"UIKeyboardCandidateRowViewController",
                                           @"UIKeyboardHiddenViewController",
-                                          @"_UIAlertControllerTextFieldViewController",
-                                          @"_UILongDefinitionViewController",
-                                          @"_UIResilientRemoteViewContainerViewController",
-                                          @"_UIShareExtensionRemoteViewController",
-                                          @"_UIRemoteDictionaryViewController",
                                           @"UISystemKeyboardDockController",
-                                          @"_UINoDefinitionViewController",
-                                          @"_UIActivityGroupListViewController",
-                                          @"_UIRemoteViewController",
-                                          @"_UIFallbackPresentationViewController",
-                                          @"_UIDocumentPickerRemoteViewController",
-                                          @"_UIAlertShimPresentingViewController",
-                                          @"_UIWaitingForRemoteViewContainerViewController",
-                                          @"_UIActivityUserDefaultsViewController",
-                                          @"_UIActivityViewControllerContentController",
-                                          @"_UIRemoteInputViewController",
-                                          @"_UIUserDefaultsActivityNavigationController",
-                                          @"_SFAppPasswordSavingViewController",
                                           @"UISnapshotModalViewController",
                                           @"WKActionSheet",
                                           @"DDSafariViewController",
@@ -247,7 +237,6 @@ NSString * const gc_VCKey = nil;
                                           @"SFPasswordRemoteViewController",
                                           @"UIWebRotatingAlertController",
                                           @"UIEditUserWordController",
-                                          @"_UIContextMenuActionsOnlyViewController",
                                           @"UISystemInputAssistantViewController",
                                           @"UICandidateViewController",
                                           @"UINavigationController"];
@@ -312,40 +301,6 @@ NSString * const gc_VCKey = nil;
         [zhuge track:eid properties: pro];
     }
 }
-
-
-
-@end
-
-
-
-@implementation UIViewController (ZAAttibutes)
-
-- (void)setZhugeioAttributesInfo:(NSString *)zhugeioAttributesInfo {
-    objc_setAssociatedObject(self, @"zhugeioAttributesInfo", zhugeioAttributesInfo, OBJC_ASSOCIATION_COPY_NONATOMIC);
-}
-
-- (NSString *)zhugeioAttributesInfo {
-    return objc_getAssociatedObject(self, @"zhugeioAttributesInfo");
-}
-
-- (void)setZhugeioAttributesPageName:(NSString *)zhugeioAttributesPageName {
-    objc_setAssociatedObject(self, @"zhugeioAttributesPageName", zhugeioAttributesPageName, OBJC_ASSOCIATION_COPY_NONATOMIC);
-}
-
-- (NSString *)zhugeioAttributesPageName {
-    return objc_getAssociatedObject(self, @"zhugeioAttributesPageName");
-}
-
-
-- (void)setZhugeioAttributesVariable:(NSDictionary *)zhugeioAttributesVariable {
-    objc_setAssociatedObject(self, @"zhugeioAttributesVariable", zhugeioAttributesVariable, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-}
-
-- (NSDictionary *)zhugeioAttributesVariable {
-    return objc_getAssociatedObject(self, @"zhugeioAttributesVariable");
-}
-
 
 
 

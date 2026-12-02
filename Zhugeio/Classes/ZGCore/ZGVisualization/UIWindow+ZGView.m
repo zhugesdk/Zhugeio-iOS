@@ -57,7 +57,6 @@
 }
  
 + (UIWindow *)topWindow {
-    UIWindow *keyWindow = [UIApplication sharedApplication].keyWindow;
     NSArray<UIWindow *> *allWindows = [UIApplication sharedApplication].windows;
  
     // 逆序遍历，获取最上层全屏可见 window

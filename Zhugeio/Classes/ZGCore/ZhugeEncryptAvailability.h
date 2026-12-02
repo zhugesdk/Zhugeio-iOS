@@ -4,15 +4,15 @@
 #ifdef __has_include
 
 // ------------------------------
-// 1️⃣ Pod / Framework 模式
+// 1️⃣ Pod / Framework 模式（headers 扁平化，无子目录）
 // ------------------------------
-#if __has_include(<ZhugeioAnanlytics/GMEncrypt/ZGGMSm4Utils.h>)
-    #import <ZhugeioAnanlytics/GMEncrypt/ZGGMSm4Utils.h>
-    #import <ZhugeioAnanlytics/GMEncrypt/ZGGMSm2Utils.h>
-    #import <ZhugeioAnanlytics/GMEncrypt/ZGGMSm2Bio.h>
-    #import <ZhugeioAnanlytics/GMEncrypt/ZGGMSm3Utils.h>
-    #import <ZhugeioAnanlytics/GMEncrypt/ZGGMUtils.h>
-    #import <ZhugeioAnanlytics/GMEncrypt/ZGGMObjCDef.h>
+#if __has_include(<ZhugeioAnalytics/ZGGMSm4Utils.h>)
+    #import <ZhugeioAnalytics/ZGGMSm4Utils.h>
+    #import <ZhugeioAnalytics/ZGGMSm2Utils.h>
+    #import <ZhugeioAnalytics/ZGGMSm2Bio.h>
+    #import <ZhugeioAnalytics/ZGGMSm3Utils.h>
+    #import <ZhugeioAnalytics/ZGGMUtils.h>
+    #import <ZhugeioAnalytics/ZGGMObjCDef.h>
     #define ZG_HAS_ENCRYPT_MODULE 1
 
 // ------------------------------
